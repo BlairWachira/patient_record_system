@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FunsApp Admin Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #0d2137;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        h1 {
+            color: #4caf50;
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            letter-spacing: 4px;
+        }
+
+        .card {
+            background-color: #0f3460;
+            border-radius: 20px;
+            padding: 40px;
+            width: 420px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 8px;
+            border: none;
+            background-color: #6c757d;
+            color: white;
+            font-size: 16px;
+            outline: none;
+        }
+
+        input::placeholder {
+            color: #cccccc;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            border: none;
+            background-color: #28a745;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            letter-spacing: 2px;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #218838;
+        }
+
+        button:disabled {
+            background-color: #555;
+            cursor: not-allowed;
+        }
+
+        .status {
+            font-size: 14px;
+            margin-top: 10px;
+            min-height: 20px;
+        }
+
+        .error   { color: red; }
+        .success { color: #4caf50; }
+        .warning { color: orange; }
+    </style>
+</head>
+<body>
+
+    <h1>ADMIN LOGIN</h1>
+
+    <div class="card">
+        <input type="text"     id="username" placeholder="UserName" />
+        <input type="password" id="password" placeholder="Password" />
+        <button id="loginBtn" onclick="doLogin()">LOGIN</button>
+        <p class="status" id="status"></p>
+    </div>
+
+    <script>
+        async function doLogin() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const btn      = document.getElementById('loginBtn');
+            const status   = document.getElementById('status');
+
+            if (!username || !password) {
+                status.className = 'status warning';
+                status.textContent = 'Please enter both username and password';
+                return;
+            }
+
+            btn.disabled    = true;
+            btn.textContent = 'Logging in...';
+            status.textContent = '';
+
+            try {
+                const response = await fetch('/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        worker_username: username,
+                        worker_password: password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    status.className   = 'status success';
+                    status.textContent = 'Login successful! Redirecting...';
+                    setTimeout(() => {
+                        window.location.href = '/admin/dashboard';
+                    }, 1000);
+                } else {
+                    btn.disabled    = false;
+                    btn.textContent = 'LOGIN';
+                    status.className   = 'status error';
+                    status.textContent = 'error' + data.message;
+                }
+
+            } catch (error) {
+                btn.disabled    = false;
+                btn.textContent = 'LOGIN';
+                status.className   = 'status error';
+                status.textContent = 'Cannot connect to server';
+            }
+        }
+
+        // Allow Enter key to trigger login
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') doLogin();
+        });
+    </script>
+
+</body>
+</html>
